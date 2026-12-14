@@ -73,6 +73,9 @@ export const HidePopupBehavior = {
 	Tab: "tab",
 	Minimize: "minimize"
 };
+export const PinPopupTab = {
+	Key: "pinPopupTab"
+};
 export const MarkTabsInOtherWindows = {
 	Key: "markTabsInOtherWindows"
 };

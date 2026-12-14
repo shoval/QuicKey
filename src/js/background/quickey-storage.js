@@ -123,6 +123,7 @@ const Updaters = {
 
 		await addDefaultSetting(k.MarkSuspendedTabs)(data);
 	}),
+	15: update(addDefaultSetting(k.PinPopupTab)),
 };
 	// calculate the version by incrementing the highest key in the
 	// Updaters hash, so that the version is automatically increased

@@ -212,6 +212,17 @@ export default class PopupSection extends React.Component {
 					</ProsCons>
 				</NewSetting>
 
+				<NewSetting addedVersion={15}>
+					<Checkbox
+						id={k.PinPopupTab.Key}
+						label="When hiding the popup in a tab, pin it as the first tab in the window"
+						value={settings[k.PinPopupTab.Key]}
+						disabled={settings[k.HidePopupBehavior.Key] !== k.HidePopupBehavior.Tab}
+						tooltipDisabled="Only applies when the popup is hidden in a tab"
+						onChange={onChange}
+					/>
+				</NewSetting>
+
 
 				<h2>Show popup window while navigating recent tabs</h2>
 

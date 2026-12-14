@@ -22,6 +22,7 @@ let currentHeight = PopupInnerHeight;
 let isVisible = false;
 let isHiddenInTab = false;
 let hideBehavior = Behind;
+let pinTab = true;
 let { windowID, tabID } = await getExistingPopupID();
 let lastActiveTab;
 let sizeSeeded = null;
@@ -488,6 +489,51 @@ async function show(
 }
 
 
+function shouldPinTab()
+{
+		// the Behind behavior also falls back to hiding in a tab when there's
+		// no window to hide behind, but that's temporary, so only pin when
+		// the user chose to hide the popup in a tab
+	return pinTab && hideBehavior == Tab;
+}
+
+
+	// pin the hidden popup tab and make it the first tab in its window, so it
+	// stays out of the way of the user's own tabs, instead of being added to
+	// the end of the strip.  the pin doesn't survive the tab being moved into
+	// a popup window when it's shown, so this has to be redone on every hide.
+async function pinHiddenTab()
+{
+	try {
+			// the browser keeps pinned tabs at the start of the strip, and
+			// pinning a tab leaves it after the others, so pin it first and
+			// then move it to the front of the pinned tabs
+		const tab = await chrome.tabs.update(tabID, { pinned: true });
+
+		if (tab?.index !== 0) {
+			await chrome.tabs.move(tabID, { index: 0 });
+		}
+	} catch (e) {
+			// the tab is still hidden, just not pinned, which is how it
+			// worked before this option existed
+		log("popup hide: couldn't pin the tab:", e.message, "tabID:", tabID);
+	}
+}
+
+
+	// undo pinHiddenTab() when the option is turned off while the tab is
+	// hidden, and put the tab back at the end of the strip
+async function unpinHiddenTab()
+{
+	try {
+		await chrome.tabs.update(tabID, { pinned: false });
+		await chrome.tabs.move(tabID, { index: -1 });
+	} catch (e) {
+		log("popup hide: couldn't unpin the tab:", e.message, "tabID:", tabID);
+	}
+}
+
+
 async function hideInTab()
 {
 	const lastWindow = await getLastWindow();
@@ -496,9 +542,13 @@ async function hideInTab()
 		try {
 			await chrome.tabs.move(tabID, {
 				windowId: lastWindow.id,
-				index: -1
+				index: shouldPinTab() ? 0 : -1
 			});
 			isHiddenInTab = true;
+
+			if (shouldPinTab()) {
+				await pinHiddenTab();
+			}
 		} catch (e) {
 			// ignore this error, as it's most likely due to the user
 			// switching to the hidden tab and then away, causing it to
@@ -791,6 +841,29 @@ export default {
 		// the popup took over with minimize or tab set, even while visible.
 	loadHideBehavior(value) {
 		hideBehavior = value;
+	},
+
+	get pinTab() {
+		return pinTab;
+	},
+	set pinTab(value) {
+		value = !!value;
+
+		if (pinTab !== value) {
+			pinTab = value;
+
+				// apply the change to a tab that's already hidden, instead of
+				// waiting for the next time it's hidden
+			if (isHiddenInTab && !isVisible && tabID && hideBehavior == Tab) {
+				pinTab ? pinHiddenTab() : unpinHiddenTab();
+			}
+		}
+	},
+
+		// like loadHideBehavior(), set the stored value without the setter's
+		// side effects
+	loadPinTab(value) {
+		pinTab = value !== false;
 	},
 
 	get id() {

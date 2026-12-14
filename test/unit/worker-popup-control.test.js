@@ -24,6 +24,7 @@ vi.mock("@/background/popup-window", () => ({
 		show: vi.fn(() => Promise.resolve({})),
 		on: vi.fn(),
 		loadHideBehavior: vi.fn(function(value) { this.hideBehavior = value; }),
+		loadPinTab: vi.fn(),
 	},
 }));
 

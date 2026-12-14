@@ -23,6 +23,7 @@ const DefaultSettings = {
 	[k.EscBehavior.Key]: k.IsFirefox ? k.EscBehavior.Close : k.EscBehavior.Clear,
 	[k.HomeEndBehavior.Key]: k.HomeEndBehavior.ResultsList,
 	[k.HidePopupBehavior.Key]: k.HidePopupBehavior.Behind,
+	[k.PinPopupTab.Key]: true,
 	[k.MarkTabsInOtherWindows.Key]: true,
 	[k.MarkSuspendedTabs.Key]: false,
 	[k.IncludeClosedTabs.Key]: true,

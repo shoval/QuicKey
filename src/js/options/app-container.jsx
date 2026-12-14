@@ -4,7 +4,7 @@ import OptionsApp from "./app";
 import trackers from "@/background/page-trackers";
 import storage from "@/background/quickey-storage";
 import settings from "@/background/settings";
-import { Platform, ShowTabCount, HidePopupBehavior, NavigateRecentsWithPopup,
+import { Platform, ShowTabCount, HidePopupBehavior, PinPopupTab, NavigateRecentsWithPopup,
 	CurrentWindowLimitRecents } from "@/background/constants";
 import { OptionsProvider } from "./options-provider";
 import { withSearchParams } from "./with-search-params";
@@ -108,6 +108,7 @@ class OptionsAppContainer extends React.Component {
 		settings.set(key, value)
 			.then(settings => {
 				if (key == ShowTabCount.Key || key == HidePopupBehavior.Key
+						|| key == PinPopupTab.Key
 						|| key == NavigateRecentsWithPopup.Key
 						|| key == CurrentWindowLimitRecents.Key) {
 					chrome.runtime.sendMessage({

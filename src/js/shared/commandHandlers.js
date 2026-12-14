@@ -651,6 +651,8 @@ function handlePopupMessage(
 			toolbarIcon.showTabCount(value);
 		} else if (key == k.HidePopupBehavior.Key) {
 			popupWindow.hideBehavior = value;
+		} else if (key == k.PinPopupTab.Key) {
+			popupWindow.pinTab = value;
 		} else if (key == k.CurrentWindowLimitRecents.Key) {
 			currentWindowLimitRecents = value;
 		} else if (key == k.NavigateRecentsWithPopup.Key) {
@@ -678,6 +680,7 @@ function loadSettings()
 		.then(settings => {
 			toolbarIcon.showTabCount(settings[k.ShowTabCount.Key]);
 			popupWindow.loadHideBehavior(settings[k.HidePopupBehavior.Key]);
+			popupWindow.loadPinTab(settings[k.PinPopupTab.Key]);
 			currentWindowLimitRecents = settings[k.CurrentWindowLimitRecents.Key];
 			state.navigateRecentsWithPopup = settings[k.NavigateRecentsWithPopup.Key];
 		})
